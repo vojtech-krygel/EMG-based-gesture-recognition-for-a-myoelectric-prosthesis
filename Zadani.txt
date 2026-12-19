@@ -1,0 +1,60 @@
+Zadání: Rozpoznávání gest z EMG pro myoelektrickou protézu
+Cíl
+
+Vytvořit pipeline, která z povrchového EMG signálu (8 kanálů) rozpozná gesto ruky, a porovnat několik klasifikátorů. Součástí je vyhodnocení, které odpovídá reálnému použití v protetice.
+
+Data
+
+UCI "EMG data for gestures" (volně ke stažení, bez registrace):
+
+36 probandů, náramek Myo, 8 kanálů, vzorkování cca 200 Hz
+Gesta: klid, pěst, flexe zápěstí, extenze zápěstí, radiální a ulnární dukce, (u části probandů) otevřená dlaň
+Soubory .txt se sloupci: čas, 8× kanál, třída (0 = nepopsáno, ty vyřaď)
+
+Alternativa: NinaPro (bohatší, ale vyžaduje registraci).
+
+Technologie
+
+numpy, pandas, scipy, scikit-learn, matplotlib (volitelně seaborn, streamlit)
+
+Úkoly
+
+1. Načtení a průzkum dat (cca 1 h)
+
+Načti soubory všech probandů, odstraň třídu 0.
+Vykresli surový signál pro jedno gesto a porovnej kanály.
+Spočítej počet vzorků na třídu (zkontroluj nevyváženost).
+
+2. Předzpracování (cca 1 h)
+
+Pásmová propust (např. 20–95 Hz, Butterworth 4. řádu, scipy.signal.butter + filtfilt). Pozor na Nyquistovu frekvenci při 200 Hz.
+Volitelně notch filtr 50 Hz.
+Normalizace po kanálech (z-score, počítaná jen z trénovacích dat).
+
+3. Okénkování a příznaky (cca 2 h)
+
+Okna 200 ms (40 vzorků), překryv 50 %. Okno musí obsahovat jen jedno gesto.
+Příznaky pro každý kanál: MAV, RMS, WL (waveform length), ZC (zero crossings), SSC (slope sign changes). Dohromady 5 × 8 = 40 příznaků na okno.
+Výstup: matice X (okna × příznaky) a vektor y.
+
+4. Klasifikace (cca 2 h)
+
+Natrénuj a porovnej: LDA, SVM (RBF), random forest, případně kNN.
+Rozdělení dat: nejdřív v rámci jednoho probanda (např. 70/30, bez míchání sousedních oken, aby nedošlo k úniku informace).
+Metriky: přesnost, confusion matrix, F1 po třídách.
+
+5. Realistické vyhodnocení (cca 2 h)
+
+Cross-subject test (leave-one-subject-out): natrénuj na ostatních probandech a otestuj na novém. Porovnej s výsledkem z bodu 4 a diskutuj rozdíl.
+Vliv délky okna (100, 200, 300 ms) na přesnost.
+Vliv sady příznaků (jen MAV+RMS vs. všech pět).
+
+6. Bonus (podle času)
+
+Majority voting přes posledních N predikcí pro vyhlazení výstupu.
+Animace nebo streamlit demo: přehrání záznamu a živá predikce gesta.
+Namapování gest na příkazy protézy (pěst → zavřít ruku) a případné napojení na ROS topic.
+Výstupy
+Python skript nebo Jupyter notebook s celou pipeline
+Grafy: surový vs. filtrovaný signál, confusion matrix, srovnání klasifikátorů, vliv délky okna
+Krátké shrnutí (půl strany): co fungovalo, jaká je přesnost within-subject vs. cross-subject a proč je rozdíl
